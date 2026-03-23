@@ -1,6 +1,6 @@
 # thebradshaw.co - Ethereal Bokeh Hero
 
-A lightweight, zero-dependency generative background featuring soft, ethereal bokeh particles, designed as a modern hero section or digital asset for [The Bradshaw Co.](https://thebradshaw.co). 
+A lightweight, zero-dependency generative background featuring soft, ethereal bokeh particles, designed as a modern hero section or digital asset for [thebradshaw.co](https://thebradshaw.co). 
 
 ![Demo Screenshot](demo.gif)
 
