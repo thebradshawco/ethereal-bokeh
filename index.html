@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The Bradshaw Co. Overlay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            /* Your locked-in background remains in effect on the body */
+            background: linear-gradient(135deg, #fcfcfc 0%, #424242 100%); 
+        }
+        
+        /* Your existing bokeh canvas */
+        canvas#bokehCanvas { 
+            display: block; 
+            filter: blur(2px) saturate(1.2); 
+            mix-blend-mode: multiply; 
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* The new text overlay container */
+        .overlay-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Centers the text perfectly */
+            text-align: center;
+            width: 80%; /* Ensures text doesn't hit screen edges */
+            z-index: 10; /* Places it on top of the bokeh canvas */
+        }
+
+        /* The overall logo text style */
+        .thebradshaw-logo {
+            font-family: 'Inter', sans-serif;
+            color: #ffffff; /* Sets default white color for legibility */
+            font-size: 5rem; /* Adjust this value for scale in BBEdit */
+            margin: 0;
+            text-rendering: optimizeLegibility; /* Crucial for varying weights */
+        }
+
+        /* Defining the different weights as nested spans */
+        .thebradshaw-logo .light {
+            font-weight: 300; /* Inter Light */
+        }
+        .thebradshaw-logo .bold {
+            font-weight: 700; /* Inter Bold */
+        }
+    </style>
+</head>
+<body>
+    
+    <canvas id="bokehCanvas"></canvas>
+    <script>
+ const canvas = document.getElementById('bokehCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const colors = ['#DC7B7A', '#906684', '#ECD578', '#88C7D6', '#CF3E3B', '#617D95'];
+        const particles = [];
+        const particleCount = 40;
+
+        function hexToRgb(hex) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `${r}, ${g}, ${b}`;
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 250 + 50, 
+                color: hexToRgb(colors[Math.floor(Math.random() * colors.length)]),
+                vx: (Math.random() - 0.5) * 0.8, 
+                vy: (Math.random() - 0.5) * 0.8, 
+                baseOpacity: Math.random() * 0.4 + 0.2,
+                pulseOffset: Math.random() * Math.PI * 2
+            });
+        }
+
+        function animate(time) {
+            ctx.clearRect(0, 0, width, height);
+
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < -p.r) p.x = width + p.r;
+                if (p.x > width + p.r) p.x = -p.r;
+                if (p.y < -p.r) p.y = height + p.r;
+                if (p.y > height + p.r) p.y = -p.r;
+
+                const currentOpacity = p.baseOpacity + Math.sin(time * 0.001 + p.pulseOffset) * 0.1;
+
+                const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+                
+                grad.addColorStop(0, `rgba(${p.color}, ${Math.max(0, currentOpacity)})`);
+                
+                // ---> CHANGE THIS VALUE: Increase 0.7 to 0.9 or 0.95 for sharper focus
+                grad.addColorStop(0.6, `rgba(${p.color}, ${Math.max(0, currentOpacity)})`);
+                
+                grad.addColorStop(1, `rgba(${p.color}, 0)`);
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animate);
+        }
+        
+        requestAnimationFrame(animate);
+    </script>
+
+    <div class="overlay-container">
+        <p class="thebradshaw-logo">
+            <span class="light">the</span><span class="bold">bradshaw</span><span class="light">.co</span>
+        </p>
+    </div>
+
+</body>
+</html>
